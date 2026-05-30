@@ -1,0 +1,24 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using IronSoftwareChallenge;
+
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+app.MapPost("/api/decode", (KeypadRequest request) =>
+{
+    if (string.IsNullOrWhiteSpace(request.Input) || !request.Input.EndsWith("#"))
+    {
+        return Results.BadRequest(new { Error = "Invalid input." });
+    }
+
+    string decodedMessage = OldPhone.OldPhonePad(request.Input);
+    return Results.Ok(new { OriginalInput = request.Input, DecodedMessage = decodedMessage });
+});
+
+app.Run();
+
+public class KeypadRequest
+{
+    public string Input { get; set; } = string.Empty;
+}

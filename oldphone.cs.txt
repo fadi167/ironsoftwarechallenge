@@ -1,0 +1,68 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace IronSoftwareChallenge
+{
+    public class OldPhone
+    {
+        private static readonly Dictionary<char, string> KeypadMap = new Dictionary<char, string>
+        {
+            {'2', "ABC"}, {'3', "DEF"},  {'4', "GHI"},
+            {'5', "JKL"}, {'6', "MNO"},  {'7', "PQRS"},
+            {'8', "TUV"}, {'9', "WXYZ"}, {'0', " "}
+        };
+
+        public static string OldPhonePad(string input)
+        {
+            if (string.IsNullOrEmpty(input)) return string.Empty;
+
+            StringBuilder result = new StringBuilder();
+            char currentChar = '\0';
+            int pressCount = 0;
+
+            foreach (char c in input)
+            {
+                if (c == '#') 
+                {
+                    CommitCharacter(result, currentChar, pressCount);
+                    break;
+                }
+                else if (c == '*') 
+                {
+                    CommitCharacter(result, currentChar, pressCount);
+                    if (result.Length > 0) result.Length--; 
+                    currentChar = '\0';
+                    pressCount = 0;
+                }
+                else if (c == ' ') 
+                {
+                    CommitCharacter(result, currentChar, pressCount);
+                    currentChar = '\0';
+                    pressCount = 0;
+                }
+                else if (KeypadMap.ContainsKey(c)) 
+                {
+                    if (c == currentChar) pressCount++; 
+                    else
+                    {
+                        CommitCharacter(result, currentChar, pressCount);
+                        currentChar = c;
+                        pressCount = 1;
+                    }
+                }
+            }
+            return result.ToString();
+        }
+
+        private static void CommitCharacter(StringBuilder sb, char c, int count)
+        {
+            if (count > 0 && KeypadMap.ContainsKey(c))
+            {
+                string letters = KeypadMap[c];
+                int index = (count - 1) % letters.Length;
+                sb.Append(letters[index]);
+            }
+        }
+    }
+}
